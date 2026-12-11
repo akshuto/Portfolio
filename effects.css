@@ -1,0 +1,248 @@
+/* =========================================================
+   effects.css — styles for effects.js
+   (badge, custom cursor, scroll reveals, marquee, magnetic buttons)
+   Uses the same tokens as styles.css (--accent, --text, ...)
+   ========================================================= */
+
+/* ---------- 1. Availability badge ---------- */
+.avail {
+  --c: #3ddc84;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 14px;
+  margin-bottom: 22px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.avail[hidden] { display: none; }
+
+.avail:hover {
+  border-color: var(--c);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.avail-booked { --c: #f5a524; }
+
+.avail-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+  flex-shrink: 0;
+}
+
+.avail-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--c);
+  animation: avail-pulse 1.9s ease-out infinite;
+}
+
+@keyframes avail-pulse {
+  0%   { transform: scale(1);   opacity: 0.55; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
+
+/* ---------- 2. Custom cursor ---------- */
+html.has-cx,
+html.has-cx * { cursor: none !important; }
+
+/* Keep the normal cursor where it's more useful. */
+html.has-cx input,
+html.has-cx textarea,
+html.has-cx select,
+html.has-cx video[controls],
+html.has-cx .lightbox-overlay,
+html.has-cx .lightbox-overlay * { cursor: auto !important; }
+
+html.has-cx .lightbox-overlay button { cursor: pointer !important; }
+
+.cx {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.cx.show { opacity: 1; }
+.cx.native { opacity: 0 !important; }
+
+.cx-circle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    width 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.cx.ring .cx-circle {
+  width: var(--s, 46px);
+  height: var(--s, 46px);
+  background: rgba(241, 80, 12, 0.16);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.cx.down .cx-circle { transform: translate(-50%, -50%) scale(0.86); }
+
+.cx-label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.cx.ring.has-label .cx-label {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 3. Scroll reveals ---------- */
+.js-reveal .reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.js-reveal .reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 4. Marquee strip ---------- */
+.mq {
+  border-top: 1px solid var(--border);
+  padding: 28px 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+
+.mq-row { overflow: hidden; }
+.mq-row + .mq-row { margin-top: 22px; }
+
+.mq-track {
+  display: flex;
+  width: max-content;
+  animation: mq-scroll 46s linear infinite;
+}
+
+.mq-row-tools .mq-track {
+  animation-duration: 60s;
+  animation-direction: reverse;
+}
+
+.mq:hover .mq-track { animation-play-state: paused; }
+
+.mq-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 32px;
+  padding-right: 32px;
+}
+
+@keyframes mq-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.mq-item {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(28px, 5vw, 52px);
+  line-height: 1.1;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.2px rgba(243, 241, 234, 0.4);
+}
+
+.mq-item.mq-fill {
+  color: var(--text);
+  -webkit-text-stroke: 0;
+}
+
+.mq-sep {
+  color: var(--accent);
+  font-size: clamp(22px, 3vw, 34px);
+  line-height: 1;
+}
+
+.mq-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.mq-tool img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+}
+
+/* ---------- 5. Magnetic buttons ----------
+   JS moves buttons with the standalone "translate" property, so it never
+   fights with the hover lift (transform). The transitions below repeat the
+   originals from styles.css / reviews.css and add the translate one. */
+.btn {
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rv-arrow {
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease,
+    translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .avail-dot::after { animation: none; opacity: 0; }
+  .mq-track { animation: none; }
+  .mq { -webkit-mask-image: none; mask-image: none; overflow-x: auto; }
+}

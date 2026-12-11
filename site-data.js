@@ -3,6 +3,10 @@ import {
   collection, query, orderBy, onSnapshot, doc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+// Extra polish (availability badge, custom cursor, scroll reveals, marquee,
+// magnetic buttons). Loaded separately so a problem there can never break the site.
+import("./effects.js").catch((err) => console.warn("effects.js failed to load:", err));
+
 // Keeps every project doc we've seen (from whichever grid(s) are on this
 // page) so the lightbox can find full details when a card is clicked.
 const projectsById = {};
